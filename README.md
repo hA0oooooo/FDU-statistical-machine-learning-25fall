@@ -17,3 +17,8 @@
 * HW7. Derivation of dual form for linear support vector machines (with squared slack penalty), and proof of kernel function validity based on Mercer's theorem (composite kernel functions including linear combinations, outer products, element-wise products, and scaled kernels).
 
 * HW8. Theoretical property proofs for principal component analysis (sum of squared correlations between principal components and original variables, equivalence of PCA to low-rank matrix approximation), step-by-step clustering process using agglomerative hierarchical clustering (single linkage), and principal component analysis and K-means clustering on NBA dataset. **Case Study**: NBA player analysis using PCA for dimensionality reduction and K-means clustering for player segmentation. Includes scree plot for component selection, interpretation of loadings and scores, and optimal k selection for clustering.
+
+
+### Final Exam
+
+* Only the 2022 final exam paper is available due to the pandemic.
