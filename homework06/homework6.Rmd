@@ -1,0 +1,277 @@
+---
+title: "HOMEWORK 6"
+author: "陈皓阳 23307130004@m.fudan.edu.cn"
+output:
+  html_document: default
+  pdf_document: default
+---
+
+<br>
+
+**1.基于**结构损失最小化**对 CART 树剪枝过程中，假设第 $k$ 步，对每个内部节点 $t$ 计算 $C(T_t)$、 $|T_t|$ 以及**
+$$
+g_k(t) = \frac{C(t) - C(T_t)}{|T_t| - 1}
+$$
+**记第 $k$ 步所有内部节点的集合为 $M_k$，记 $\alpha_k = g_k(a) = \min_{t \in M_k} g_k(t)$，即节点 $a$ 是使函数 $g_k(t)$ 取最小值的内部节点（假设此内部节点唯一），则将 $a$ 剪枝。剪枝后内部节点的集合是 $M_{k+1}$，定义 $\alpha_{k+1} = g_{k+1}(b) = \min_{t \in M_{k+1}} g_{k+1}(t)$。请证明 $\alpha_{k+1} > \alpha_k$。**
+
+**证明：**
+
+设 $T_k$ 为第 $k$ 步的树，$T_{k+1}$ 为 $T_k$ 剪枝节点 $a$ 后的树，$M_k$ 是 $T_k$ 的内部节点集合，$M_{k+1}$ 是 $T_{k+1}$ 的内部节点集合
+
+且 $\alpha_k = g_k(a) = \min_{t \in M_k} g_k(t), \quad \alpha_{k+1} = \min_{t \in M_{k+1}} g_{k+1}(t)$
+
+对于任意 $t \in M_{k+1}$，且根据剪枝定义，$a \notin M_{k+1}$，故 $M_{k+1} \subset M_k$
+
+$g_k(t) = \frac{C(t) - C(T_t^{(k)})}{|T_t^{(k)}| - 1}, \quad g_{k+1}(t) = \frac{C(t) - C(T_t^{(k+1)})}{|T_t^{(k+1)}| - 1}$
+
+其中 $T_t^{(k)}$ 和 $T_t^{(k+1)}$ 分别是 $T_k$ 和 $T_{k+1}$ 中以 $t$ 为根的子树
+
+考虑分母：由于$T_{k+1}$ 是 $T_k$ 的子树，$|T_t^{(k)}| \ge |T_t^{(k+1)}|$
+
+考虑分子：$C(t)$ (将 $t$ 视为叶节点的损失) 在两式中相同，不受第 $k$ 步剪枝的影响
+
+如果我们可以知道 $C(T_t^{(k+1)}) \ge C(T_t^{(k)})$，则对于任意 $t \in M_{k+1}$，都有 $g_{k+1}(t) \ge g_k(t)$，因此：
+$$\alpha_{k+1} = \min_{t \in M_{k+1}} g_{k+1}(t) \ge \min_{t \in M_{k+1}} g_k(t)$$
+
+由于 $a$ 是使 $g_k(t)$ 取最小值的唯一内部节点，对所有 $t \in M_{k+1}$ ( $t \ne a$ )，都有 $g_k(t) > g_k(a) = \alpha_k$
+
+故 $\alpha_{k+1} = \min_{t \in M_{k+1}} g_k(t) > \alpha_k$
+
+<br>
+
+接下来说明 $C(T_t^{(k+1)}) \ge C(T_t^{(k)})$
+
+如果 $t$ 不是 $a$ 的祖先， $C(T_t^{(k+1)}) = C(T_t^{(k)})$
+
+如果 $t$ 是 $a$ 的祖先， $T_t^{(k+1)}$ 是 $T_t^{(k)}$ 剪枝 $a$ 得到的，则 $C(T_t^{(k+1)}) = C(T_t^{(k)}) - C(T_a^{(k)}) + C(a)$
+
+要证明 $C(T_t^{(k+1)}) \ge C(T_t^{(k)})$，等价于证明 $C(a) - C(T_a^{(k)}) \ge 0$，不妨取 $T_a^{(k)}$ 是由根节点 $a$ 和其两个叶子节点组成的树，复杂情况可用这种最简单的树递推
+
+**① 使用平方误差的回归树**
+
+设节点 $a$ 的数据集为 $D$，均值为 $\bar{y}$，样本量为 $N$，将 $D$ 分裂为其两个叶子节点 $D_L$ 和 $D_R$，样本量分别为 $N_L, N_R$，均值分别为 $\bar{y}_L, \bar{y}_R$
+
+分裂前的损失：$C(a) = SST = \sum_{i \in D} (y_i - \bar{y})^2$
+
+分裂后的损失：$C(T_a^{(k)}) = \sum_{i \in D_L} (y_i - \bar{y}_L)^2 + \sum_{i \in D_R} (y_i - \bar{y}_R)^2$
+
+对 $SST$ 进行分解：
+
+$$SST = \sum_{i \in D} (y_i - \bar{y})^2 = \sum_{j \in \{L, R\}} \sum_{i \in D_j} (y_i - \bar{y})^2 = \sum_{j \in \{L, R\}} \sum_{i \in D_j} (y_i - \bar{y}_j + \bar{y}_j - \bar{y})^2 $$
+
+$$ = \sum_{j \in \{L, R\}}[ \ \sum_{i \in D_j} (y_i - \bar{y}_j)^2 + \sum_{i \in D_j} (\bar{y}_j - \bar{y})^2 + 2 (\bar{y}_j - \bar{y}) \sum_{i \in D_j} (y_i - \bar{y}_j) \ ]$$
+
+交叉项 $\sum_{i \in D_j} (y_i - \bar{y}_j) = 0$ 为 0
+
+并代入 $\sum_{i \in D_j} (y_i - \bar{y})^2 = \sum_{i \in D_j} (y_i - \bar{y}_j)^2 + N_j (\bar{y}_j - \bar{y})^2$
+
+$$SST = \left( \sum_{i \in D_L} (y_i - \bar{y}_L)^2 + \sum_{i \in D_R} (y_i - \bar{y}_R)^2 \right) + \left( N_L (\bar{y}_L - \bar{y})^2 + N_R (\bar{y}_R - \bar{y})^2 \right) = SSW + SSB $$
+则 $C(a) - C(T_a^{(k)}) = SST - SSW = SSB \ge 0$
+
+**② 使用熵的决策树**
+
+分裂前的损失 $C(a)$ 是数据集 $D$ 的经验熵 $H(D)$，$D$ 中 $K$ 个类别 $c_k$ 的样本数为 $|D_k|$
+
+$$C(a) = H(D) = - \sum_{k=1}^K \frac{|D_k|}{|D|} \log \frac{|D_k|}{|D|}$$
+
+分裂后的损失 $C(T_a^{(k)})$ 是条件经验熵 $H(D|A)$，假设按特征 $A$ 分为 $v$ 个子集 $D_j$，$|D_{jk}|$ 是 $D_j$ 中 $c_k$ 类的样本数
+
+$$C(T_a^{(k)}) = H(D|A) = \sum_{j=1}^v \frac{|D_j|}{|D|} H(D_j) = \sum_{j=1}^v \frac{|D_j|}{|D|} \left( - \sum_{k=1}^K \frac{|D_{jk}|}{|D_j|} \log \frac{|D_{jk}|}{|D_j|} \right)$$
+
+$f(x) = -x \log x$ 是凹函数，有 Jensen 不等式 $f(\sum w_j x_j) \ge \sum w_j f(x_j)$
+
+$$H(D) = \sum_{k=1}^K f\left(\frac{|D_k|}{|D|}\right) = \sum_{k=1}^K f\left(\sum_{j=1}^v \frac{|D_j|}{|D|} \frac{|D_{jk}|}{|D_j|}\right)$$
+$$H(D|A) = \sum_{k=1}^K \sum_{j=1}^v \frac{|D_j|}{|D|} f\left(\frac{|D_{jk}|}{|D_j|}\right)$$
+对 $H(D)$ 的每一项 $k$ 应用 Jensen 不等式：
+
+$$f\left(\sum_{j=1}^v \frac{|D_j|}{|D|} \frac{|D_{jk}|}{|D_j|}\right) \ge \sum_{j=1}^v \frac{|D_j|}{|D|} f\left(\frac{|D_{jk}|}{|D_j|}\right)$$
+
+对 $k$ 求和：
+
+$$H(D) \ge H(D|A)$$
+
+因此 $C(a) - C(T_a^{(k)}) \ge 0$
+
+**③ 使用 Gini 系数的决策树**
+
+分裂前的损失 $C(a)$ 是 Gini 指数 $\text{Gini}(D)$
+
+$$C(a) = \text{Gini}(D) = 1 - \sum_{k=1}^K \left(\frac{|D_k|}{|D|}\right)^2$$
+
+分裂后的损失 $C(T_a^{(k)})$ 是条件 Gini 指数 $\text{Gini}(D|A)$
+
+$$C(T_a^{(k)}) = \sum_{j=1}^v \frac{|D_j|}{|D|} \text{Gini}(D_j) = \sum_{j=1}^v \frac{|D_j|}{|D|} \left( 1 - \sum_{k=1}^K \left(\frac{|D_{jk}|}{|D_j|}\right)^2 \right)$$
+
+同理可得，根据 Jensen 不等式：
+
+$$\text{Gini}(D) \ge \sum_{j=1}^v \frac{|D_j|}{|D|} \text{Gini}(D_j)$$
+因此 $C(a) - C(T_a^{(k)}) \ge 0$
+
+
+<br>
+
+**2. 设 $X$ 是一个取有限个值的离散随机变量，其概率分布为：**
+$$
+P(X = x_i) = p_i, \ i = 1, \cdots, n
+$$
+**则随机变量熵的定义为：**
+$$
+H(X) = - \sum_{i=1}^{n} p_i \log p_i
+$$
+**请证明 $0 \le H(X) \le \log n$，并给出等号成立的条件。 **
+
+
+**证明：**
+
+**① $H(X) \ge 0$**
+
+$0 < p_i \le 1, i=1, \cdots, n, \quad -\log p_i = \log \frac{1}{p_i} \ge 0$
+
+故 $H(X) = - \sum_{i=1}^{n} p_i \log p_i = \sum_{i=1}^{n} p_i (\log \frac{1}{p_i}) \ge 0$
+
+等号成立条件：$p_i \log \frac{1}{p_i} = 0$ 对所有 $i$ 成立，由于 $\sum p_i = 1$，必定存在某个 $k$ 使得 $p_k = 1$，此时 $P(X=x_k)=1$
+
+**② $H(X) \le \log n$**
+
+$\log(x)$ 为凹函数，根据 Jensen 不等式：
+
+$$
+\log(\sum_{i=1}^{n} p_i x_i) \ge \sum_{i=1}^{n} p_i \log x_i
+$$
+
+令 $x_i = \frac{1}{p_i}$，且 $\sum_{i=1}^{n} p_i = 1$
+
+$$
+\log(\sum_{i=1}^{n} p_i \cdot \frac{1}{p_i}) \ge \sum_{i=1}^{n} p_i \log \frac{1}{p_i}
+$$
+$$
+\log n \ge H(X)
+$$
+等号成立条件$\frac{1}{p_1} = \cdots = \frac{1}{p_n}$，又 $\sum_{i=1}^{n} p_i = 1$, 故 $p_1 = \cdots = p_n = \frac{1}{n}$
+
+
+<br>
+
+#### 3. 针对附录中描述的征信数据，完成以下分析任务：
+##### (3.1) 读入数据并了解各个自变量的含义；
+
+```{R}
+table = read.csv("simudata.csv")
+print(dim(table))
+summary(table)
+```
+
+<br>
+
+##### (3.2) 对借贷比例和所有行为最大值分别绘制违约组和非违约组的对比箱线图，并分析是否违约与这些变量之间的关系，给出解读；
+
+```{R}
+table(table$black)
+# creded
+boxplot(
+  creded ~ black,
+  data = table,
+  main = "借贷比率关于是否违约的箱线图",
+  xlab = "是否违约",
+  ylab = "借贷比率",
+  names = c("未违约", "违约")
+)
+tapply(table$creded, table$black, summary)
+
+# maxpay
+boxplot(
+  maxpay ~ black,
+  data = table,
+  main = "所有行为最大值关于是否违约的箱线图",
+  xlab = "是否违约 (0=未违约, 1=违约)",
+  ylab = "所有行为最大值",
+  names = c("未违约", "违约")
+)
+tapply(table$maxpay, table$black, summary)
+```
+
+* 未违约组的借贷比率整体高于违约组的借贷比率，违约组的借贷比率是右偏分布，这可能说明经常借贷的群体有更好的信用
+
+* 未违约组的所有行为最大值整体低于违约组的所有行为最大值，这可能说明存在更极端消费行为的群体更容易违约
+
+<br>
+
+##### (3.3) 按照7:3 划分训练集和测试集，用决策树模型进行建模（提示：划分数据集时设定随机种子= 2024；在R 中可使用rpart 函数，设置为默认参数）；在测试集上进行测试，绘制ROC 曲线，计算AUC 值，计算并解释混淆矩阵。
+
+```{R fig.width = 6, fig.height = 6, out.width = "100%"}
+library(rpart)
+library(pROC)
+library(caret)
+
+# get train and test set
+set.seed(2024)
+table$black = as.factor(table$black)
+nrow <- nrow(table)
+train_size <- floor(0.7 * nrow)
+train_indices <- sample(1: nrow, size = train_size, replace = FALSE)
+train_data <- table[train_indices, ]
+test_data <- table[-train_indices, ]
+
+# train decision tree and test
+tree_controls <- rpart.control(maxdepth = 10,
+                               xval = 10,
+                               cp = 0.005,
+                               minsplit = 50)
+model_tree <- rpart(black ~ ., 
+                    data = train_data,
+                    method = "class",
+                    control = tree_controls)
+pred_probs <- predict(model_tree, newdata = test_data, type = "prob")
+# the prob of black = 1
+test_probs <- pred_probs[, 2]
+pred_class <- predict(model_tree, newdata = test_data, type = "class")
+
+# draw ROC and calculate AUC
+roc_test = roc(response = test_data$black, 
+               predictor = test_probs,
+               levels = c("0", "1"),
+               direction = "<")
+auc_test <- auc(roc_test)
+cat("test AUC:  ", round(auc_test, 4), "\n")
+plot.roc(roc_test, 
+         main = "测试集上的 ROC 曲线",
+         xlim = c(1, 0),
+         ylim = c(0, 1),
+         asp = 1,
+         print.auc = TRUE,
+         print.auc.y = 0.5,
+         col = "blue")
+
+# confusion matrix
+confusion_matrix <- confusionMatrix(data = pred_class, 
+                                    reference = test_data$black, 
+                                    positive = "1")
+print(confusion_matrix)
+```
+
+* 正确识别未违约客户 1418 人，误报未违约客户 195 人，漏报违约客户 503 人，正确识别违约客户 294 人；Accuracy = $(TP + TN) / Total = 0.7104$，是模型在所有样本中预测正确的比例，No Information Rate = $TP / Total = 0.6693$ 是模型总是预测未违约的基准准确率；模型的准确率显著高于基准水平，这是因为如果一个模型的真实准确率只有 66.93% ($H_0$)， 那么在它碰巧获得 71.04% 或更高准确率的概率 P-Value < 2.2e-16，因此拒绝原假设 $H_0$；置信区间 $[p_L, p_U]$ 的含义是，如果真实准确率是 $p_L$，那么观测 71.04% 或更高准确率的概率是 0.025，如果是 $p_U$，观测到 71.04% 或更低准确率的概率是 0.025，在显著性水平 $alpha = 0.05$ 下
+
+* Kappa 评估了模型的预测结果与实际结果的一致程度，剔除了随机猜测所带来的正确率，0.2749 表示模型预测能力一般；Mcnemar's Test 用于比较假阳性和假阴性的数量是否相等，本例中的检验结果是两者存在显著差异，模型漏报的数量显著高于误报的数量
+
+* Prevalence = 0.3307 是违约群体所占比例，Detection Rate = 0.1220 是正确识别违约客户人数在总人数之中的比例，Detection Prevalence = 0.2029 是所有预测为违约客户的人数在总人数之间的比例；Balanced Accuracy = $(Sensitivity + Specificity) / 2 = (0.3689 + 0.8791) / 2 = 0.6240$
+
+
+<br>
+
+##### (3.4) 画出决策树的图形，并进行解读。
+
+```{R fig.width = 12, fig.height = 8, out.width = "100%"}
+library(rpart.plot)
+
+rpart.plot(model_tree, 
+           extra = 101,
+           type = 5,
+           under = TRUE,
+           cex = 0.9) 
+```
+
+* 分类标签下的数字分别是：该叶子节点中未违约的人数，违约的人数和叶子节点人数占总人数的比例；调整了决策树的参数，使参与决策的特征变多，相较于默认参数，AUC 提升了约 0.03，但模型分类能力仍比较一般
+
+* 所有行为均值和借贷比率是分类效果比较好的特征，考虑人数较多的叶子节点，未违约群体主要特征路径是：所有行为均值高，或者虽然所有行为均值并非很高，但距离上一次小额贷款类行为时间较近，同时借贷比率较高；违约群体的主要特征路径是：所有行为均值不高、距离上次小额贷款类行为时间长、借贷比率低且银行卡数量多
+
+<br>

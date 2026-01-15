@@ -1,0 +1,175 @@
+---
+title: "Homework7"
+author: "陈皓阳 23307130004@m.fudan.edu.cn"
+output: html_document
+---
+
+<br>
+
+**1.线性支持向量机还可以定义为以下形式：**
+
+$$
+\min_{w,b,\xi}\frac{1}{2}||w||^{2}+C\sum_{i=1}^{N}\xi_{i}^{2}
+$$
+
+$$
+\text{s.t. } \quad y_{i}(w\cdot x_{i}+b)\ge1-\xi_{i}, \quad i=1,2,\cdot\cdot\cdot,N
+$$
+
+$$
+\xi_{i}\ge0, \quad i=1,2,\cdot\cdot\cdot,N
+$$
+
+**试求其对偶形式**
+
+构造 Lagrangian 函数：
+
+$$
+L(w, b, \xi, l, u) = \frac{1}{2}\|w\|^2 + C\sum_{i=1}^{N}\xi_i^2 - \sum_{i=1}^{N}l_i(y_i(w \cdot x_i + b) - 1 + \xi_i) - \sum_{i=1}^{N}u_i\xi_i
+$$
+
+其中 $l_i \ge 0, u_i \ge 0, i=1, \dots, N$
+
+令偏导数为 0：
+
+$$
+\nabla_w L = w - \sum_{i=1}^{N}l_i y_i x_i = 0 \Rightarrow w^* = \sum_{i=1}^{N}l_i y_i x_i
+$$
+
+$$
+\nabla_b L = -\sum_{i=1}^{N}l_i y_i = 0 \Rightarrow \sum_{i=1}^{N}l_i y_i = 0
+$$
+
+$$
+\nabla_{\xi_i} L = 2C\xi_i - l_i - u_i = 0 \Rightarrow \xi_i^* = \frac{l_i + u_i}{2C}
+$$
+
+将 $w^*, \xi_i^*, \sum_{i=1}^{N}l_i y_i = 0$ 代入 Lagrangian 函数：
+
+$$
+\begin{aligned}
+L(w^*, b^*, \xi^*, l, u) &= \frac{1}{2}\sum_{i=1}^{N}\sum_{j=1}^{N}l_i l_j y_i y_j \langle x_i, x_j \rangle + C\sum_{i=1}^{N}\left(\frac{l_i+u_i}{2C}\right)^2 \\
+&- \sum_{i=1}^{N}l_i\left(y_i\left(\sum_{j=1}^{N}l_j y_j x_j \cdot x_i + b\right) - 1 + \frac{l_i+u_i}{2C}\right) - \sum_{i=1}^{N}u_i\frac{l_i+u_i}{2C}
+\end{aligned}
+$$
+
+化简后得到：
+
+$$
+= -\frac{1}{2}\sum_{i=1}^{N}\sum_{j=1}^{N}l_i l_j y_i y_j \langle x_i, x_j \rangle + \sum_{i=1}^{N}l_i - \frac{1}{4C}\sum_{i=1}^{N}(l_i + u_i)^2
+$$
+
+故对偶问题为：
+
+$$
+\min_{l, u} \frac{1}{2}\sum_{i=1}^{N}\sum_{j=1}^{N}l_i l_j y_i y_j \langle x_i, x_j \rangle - \sum_{i=1}^{N}l_i + \frac{1}{4C}\sum_{i=1}^{N}(l_i + u_i)^2
+$$
+
+$$
+\text{s.t. } \sum_{i=1}^{N}l_i y_i = 0
+$$
+
+$$
+l_i \ge 0, u_i \ge 0, i=1, \dots, N
+$$
+
+
+<br>
+
+**2.在核方法中，判断一个函数是否为有效的核函数是一个重要问题。Mercer 定理为此提供了充要条件：**
+
+(**Mercer 定理**) 令 $\mathcal{X}$ 为输入空间，$\kappa(\cdot,\cdot)$ 是定义在 $\mathcal{X}\times\mathcal{X}$ 上的对称函数，则是核函数当且仅当对于任意数据 $D=\{x_{1},x_{2},...,x_{m}\}$，“核矩阵” $K$ 总是半正定的：
+
+$$
+K = \begin{bmatrix}
+\kappa(x_1, x_1) & \cdots & \kappa(x_1, x_m) \\
+\vdots & \ddots & \vdots \\
+\kappa(x_m, x_1) & \cdots & \kappa(x_m, x_m)
+\end{bmatrix}
+$$
+
+**假设 $\kappa_{1}$ 和 $\kappa_{2}$ 都是有效的核函数，请根据 Mercer 定理证明以下核函数是有效的：**
+
+
+**(2.1) $\kappa_{3}=a_{1}\kappa_{1}+a_{2}\kappa_{2}$ 其中 $a_{1},a_{2}\ge0$**
+
+$$
+K_3 = [\kappa_3(x_i, x_j)]_{m \times m} = a_1[\kappa_1(x_i, x_j)]_{m \times m} + a_2[\kappa_2(x_i, x_j)]_{m \times m} = a_1 K_1 + a_2 K_2
+$$
+
+因 $\kappa_1, \kappa_2$ 是有效的，则 $K_1, K_2$ 半正定 (Mercer 定理)
+
+即 $\forall y \in \mathbb{R}^m, y^T K_1 y \ge 0, y^T K_2 y \ge 0$
+
+$$
+y^T K_3 y = a_1(y^T K_1 y) + a_2(y^T K_2 y) \ge 0
+$$
+
+故 $K_3$ 半正定，$\kappa_3$ 是有效的 (Mercer 定理)
+
+<br>
+
+**(2.2) $f(\cdot)$ 是任意实值函数，由 $\kappa_{4}(x,x^{\prime})=f(x)f(x^{\prime})$ 定义的 $\kappa_{4}$**
+
+$$
+K_4 = [\kappa_4(x_i, x_j)]_{m \times m} = [f(x_i)f(x_j)]_{m \times m} = f(D)f(D)^T
+$$
+
+其中 $f(D) = [f(x_1), \dots, f(x_m)]^T$
+
+$$
+\forall y \in \mathbb{R}^m, \quad y^T K_4 y = y^T f(D) f(D)^T y = {\|f(D)^T y\|_2}^2 \ge 0
+$$
+
+故 $K_4$ 半正定，$\kappa_4$ 是有效的 (Mercer 定理)
+
+
+<br>
+
+**(2.3) 由 $\kappa_{5}(x,x^{\prime})=\kappa_{1}(x,x^{\prime})\kappa_{2}(x,x^{\prime})$ 定义的 $\kappa_{5}$**
+
+$$
+K_5 = [\kappa_5(x_i, x_j)]_{m \times m} = [\kappa_1(x_i, x_j) \cdot \kappa_2(x_i, x_j)]_{m \times m}
+$$
+
+$$
+\forall y \in \mathbb{R}^m, \quad y^T K_5 y = \sum_{i=1}^{m}\sum_{j=1}^{m} y_i \kappa_1(x_i, x_j) \kappa_2(x_i, x_j) y_j
+$$
+
+由 $\kappa_1$ 是有效的，$K_1$ 半正定，则存在矩阵 $A = [a_{ij}]_{m \times n}$ 使得 $K_1 = A A^T$
+
+则 $\kappa_1(x_i, x_j) = \sum_{k=1}^{n}  (A)_{ik} (A^T)_{kj} = \sum_{k=1}^{n} a_{ik} a_{jk}$
+
+代入上式：
+
+$$
+y^T K_5 y = \sum_{i=1}^{m}\sum_{j=1}^{m}\sum_{k=1}^{n} a_{ik} a_{jk} y_i \kappa_2(x_i, x_j) y_j = \sum_{k=1}^{n} \left( \sum_{i=1}^{m}\sum_{j=1}^{m} (a_{ik} y_i) \kappa_2(x_i, x_j) (a_{jk} y_j) \right)
+$$
+
+记 $b_k = [a_{ik} y_i]_{m \times 1}$，则 $y^T K_5 y = \sum_{k=1}^{n} b_k^T K_2 b_k \ge 0$
+
+故 $K_5$ 半正定，$\kappa_5$ 是有效的 (Mercer 定理)
+
+<br>
+
+**(2.4) 由 $\kappa_6(x,x') = f(x)\kappa_1(x, x') f(x')$ 定义的 $\kappa_6$**
+
+$$
+K_6 = [\kappa_6(x_i, x_j)]_{m \times m} = [f(x_i)\kappa_1(x_i, x_j)f(x_j)]_{m \times m}
+$$
+
+$$
+= F K_1 F^T
+$$
+
+其中 $F = \text{diag}(f(x_1), \dots, f(x_m))$
+
+$$
+\forall y \in \mathbb{R}^m, \quad y^T K_6 y = y^T F K_1 F^T y = (F^T y)^T K_1 (F^T y)
+$$
+
+因为 $K_1$ 半正定，故上式 $\ge 0$
+
+故 $K_6$ 半正定，$\kappa_6$ 是有效的 (Mercer 定理)
+
+<br>

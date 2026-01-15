@@ -1,0 +1,212 @@
+---
+title: "HOMEWORK 3"
+author: "陈皓阳 23307130004@m.fudan.edu.cn"
+output: html_document
+---
+
+<br>
+
+#### 1.证明题
+
+##### (1) 
+Suppose y follows the log-linear regression relationship with non-stochastic $x \in \mathbb{R}^{p}$ i.e.,
+$$log(y)=x^{\top}\beta+\epsilon,$$
+where $\epsilon$ follows normal distribution $N(0,\sigma^{2})$. Please calculate $E(y)$.
+
+$y = e^{X^T\beta} \cdot e^{\epsilon}, \quad E[y] = E\{e^{X^T\beta} \cdot e^{\epsilon}\} = e^{X^T\beta} \cdot E[e^{\epsilon}], \quad \epsilon \sim N(0, \sigma^2)$
+
+$E[e^{\epsilon}] = \int_{-\infty}^{+\infty} e^x \cdot \frac{1}{\sqrt{2\pi}\sigma} e^{-\frac{x^2}{2\sigma^2}} dx = \int_{-\infty}^{+\infty} \frac{1}{\sqrt{2\pi}\sigma} e^{-\frac{(x-\sigma^2)^2}{2\sigma^2}} dx \cdot e^{\frac{\sigma^4}{2\sigma^2}} = e^{\frac{\sigma^2}{2}}$
+
+$\text{故 } E[y] = e^{X^T\beta + \frac{\sigma^2}{2}}$
+
+<br>
+
+##### (2) 
+Consider the regression model $y=X\beta+\epsilon$, where $X=(X_{1},\cdot\cdot\cdot,X_{p})\in\mathbb{R}^{n\times p}$ and $\beta\in\mathbb{R}^{p}$ contains all coefficients. The error vector $\epsilon$ has $E[\epsilon]=0$ and $Var(\epsilon)=\sigma^{2}I$.
+
+##### (2.1) 
+The Ridge Regression estimator $\hat{\beta}_{ridge}$ is obtained by minimizing the penalized sum of squares:
+$$Q(\beta) = (y - X\beta)^{\top}(y - X\beta) + \lambda\beta^{\top}\beta$$
+where $\lambda\ge0$ is the regularization parameter.
+Question: derive the analytical form of the Ridge Regression estimator, $\hat{\beta}_{ridge}$. Show your steps clearly.
+
+$L(\beta) = y^Ty - \beta^TX^Ty - y^TX\beta + \beta^TX^TX\beta + \lambda\beta^T\beta$
+
+$\text{令 } \frac{\partial L(\beta)}{\partial \beta} = -X^Ty - (y^TX)^T + (X^TX\beta + (\beta^TX^TX)^T) + 2\lambda(\beta + (\beta^T I)^T) = -2X^Ty + 2X^TX\beta + 2\lambda\beta = 0$
+
+$\text{解得 } \hat{\beta}_{ridge} = (X^TX + \lambda I)^{-1}X^Ty$
+
+$\text{并验证 } \frac{\partial^2 L(\beta)}{\partial \beta \partial \beta^T} = 2X^TX + 2\lambda I > 0, \quad \text{因为 }X \in \mathbb{R}^{n \times p} \text{列满秩，则 } X^TX \text{对称正定}$
+
+<br>
+
+##### (2.2) 
+Discuss the estimation bias.
+(a) Derive the bias of the Ridge Regression estimator.
+(b) Under what specific condition(s) is the bias of the Ridge Regression estimator equal to 0?
+
+$\hat{\beta}_{ridge} = (X^TX + \lambda I)^{-1}X^Ty = (X^TX + \lambda I)^{-1}X^T(X\beta + \epsilon)$
+
+$\quad \quad = (X^TX + \lambda I)^{-1}(X^TX + \lambda I)\beta - (X^TX + \lambda I)^{-1} \lambda I\beta + (X^TX + \lambda I)^{-1}X^T\epsilon$
+
+$E[\hat{\beta}_{ridge}] - \beta = -(X^TX + \lambda I)^{-1} \lambda I\beta + (X^TX + \lambda I)^{-1}X^TE[\epsilon]$
+
+$\quad \quad = - \lambda (X^TX + \lambda I)^{-1}\beta$
+
+$\text{给定样本数据 x, Bias} = - \lambda (X^TX + \lambda I)^{-1}\beta$
+
+<br>
+
+##### (2.3) 
+You found in part (2.2b) the condition(s) under which $Bias(\hat{\beta}_{ridge})=0$. Let this solution be $\hat{\beta}_{ridge,0}$.
+Question: is $\hat{\beta}_{ridge,0}$ the estimator that minimizes MSEs among all the Ridge estimators (i.e., for all $\lambda\ge0$)? Please state the reasons.
+Definition: The mean squared error (MSE) of an estimator $\hat{\beta}$ is defined as
+$$MSE(\hat{\beta})=E[||\hat{\beta}-\beta||^{2}].$$
+
+![](2-3.jpg)
+
+<br>
+
+#### 2.客户流失预警数据分析及算法实现
+
+(1) 读入训练数据;
+
+```{R}
+## (1) load training data
+train <- read.csv("sampledata.csv", header = TRUE)
+summary(train)
+```
+* 根据`Median`和`Mean`的关系，`tenure` `expense` `degree` `tightness` 可能是右偏分布，考虑之后对其使用对数变换绘制箱线图
+
+<br>
+
+(2) 绘制因变量和各个自变量的箱线图(提示:可以对右偏分布的数据取对数);
+
+```{R}
+## (2) plot box-plots for the variables
+boxplot(log(tenure) ~ churn, data = train,
+        main = "对数在网时长与客户流失", 
+        xlab = "是否流失", 
+        ylab = "对数在网时长"        
+)   
+boxplot(log(expense) ~ churn, data = train,
+        main = "对数月度花费与客户流失", 
+        xlab = "是否流失", 
+        ylab = "对数月度花费"        
+)   
+boxplot(log(degree) ~ churn, data = train,
+        main = "对数个体的度与客户流失", 
+        xlab = "是否流失", 
+        ylab = "对数个体的度"        
+)   
+boxplot(log(tightness) ~ churn, data = train,
+        main = "对数联系强度与客户流失", 
+        xlab = "是否流失", 
+        ylab = "对数联系强度"        
+)   
+boxplot(entropy ~ churn, data = train,
+        main = "个体信息熵与客户流失", 
+        xlab = "是否流失", 
+        ylab = "个体信息熵"        
+)   
+boxplot(chgdegree ~ churn, data = train,
+        main = "个体度的变化和客户流失", 
+        xlab = "是否流失", 
+        ylab = "个体度的变化"        
+)   
+boxplot(chgexpense ~ churn, data = train,
+        main = "花费的变化和客户流失", 
+        xlab = "是否流失", 
+        ylab = "花费的变化"        
+)   
+```
+
+* 根据七个自变量关于因变量是否流失（0=不流失，1=流失）的分组箱线图，初步猜测全部七个系数都是负的
+
+<br>
+
+(3) 以是否流失为因变量,对自变量进行标准化(使其均值为0,方差为1,提示:在R中可使用scale函数),建立逻辑回归模型,给出系数估计结果,并对结果进行解读(提示:使用glm()函数建立逻辑回归模型);
+
+```{R}
+## (3) standardize, build logistic regression model and interpret the results
+# standardize train
+independent_train_variable = train[ ,(colnames(train) != "churn") & (colnames(train) != "ID")]
+scaled_train_variable = scale(independent_train_variable)
+scaled_train = data.frame(ID = train$ID, as.data.frame(scaled_train_variable), churn = train$churn)
+summary(scaled_train)
+# logistic regression
+logistic_reg_model = glm(churn ~ . - ID, data = scaled_train, family = "binomial")
+summary(logistic_reg_model)
+```
+
+* 根据逻辑回归的Logit连接函数 $logit(p) = ln(\frac{p}{1-p}) = \beta_0 + \beta_1 X_1 + \cdots + \beta_k X_k$，系数为负说明自变量越大，对数几率越小，进而因变量取1的概率越小
+
+* 在本题的业务场景中，自变量取1的含义是客户流失，所有七个自变量系数为负的含义是：自变量越大，客户越不容易流失
+
+* 自变量系数的绝对值越大，代表该自变量对因变量的影响越大，例如各个标准化后的自变量每增加一个单位，个体的度`degree`对客户不流失的贡献最大，花费的改变`chgdegree`对客户不流失的贡献最小
+
+* 截距项为负说明了，在所有变量为0时，模型会倾向于预测客户不流失（0=不流失），这也和样本不平衡（流失率为1.25%）一致
+
+<br>
+
+(4) 使用建立好的逻辑回归模型,分别对训练集和测试集进行预测,得到每个用户的预测流失概率值(提示:使用predict()函数进行预测);
+
+```{R}
+## (4) make predictions on the training and test sets
+# predict train
+train_pred_probs <- predict(logistic_reg_model, newdata = scaled_train, type = "response")
+cat("summary of prediction from train data: ", "\n")
+summary(train_pred_probs)
+# standardize test
+test <- read.csv("preddata.csv", header = TRUE)
+independent_test_variable = test[ ,(colnames(test) != "churn") & (colnames(test) != "ID")]
+train_means <- attr(scaled_train_variable, 'scaled:center')
+train_sd <- attr(scaled_train_variable, 'scaled:scale')
+scaled_test_variable <- scale(independent_test_variable, center = train_means, scale = train_sd)
+# predict train
+scaled_test <- data.frame(ID = test$ID, as.data.frame(scaled_test_variable), churn = test$churn)
+test_pred_probs <- predict(logistic_reg_model, newdata = scaled_test, type = "response")
+cat("summary of prediction from test data: ", "\n")
+summary(test_pred_probs)
+```
+* 对测试集的自变量进行标准化的时候，使用的是训练集相应自变量的均值和标准差，实际实验发现，此题中使用测试集自身的信息进行标准化与使用训练集的信息相比，没有什么区别
+
+* 线性函数的值小于0.5，进一步说明模型倾向于预测不流失，但实际效果还取决于选取的阈值
+
+<br>
+
+(5) 借助问题4中预测的结果,分别绘制训练集和测试集上预测结果的ROC曲线, 计算相应的AUC值,并根据ROC曲线和 AUC值对模型进行评价(提示:使用R包pROC中的plot.roc()函数绘制ROC曲线)。
+
+```{R}
+## (5) plot ROC, calculate AUC and evaluate the model
+# compute AUC
+library(pROC)
+roc_train = roc(response = scaled_train$churn, predictor = train_pred_probs)
+auc_train = auc(roc_train)
+cat("train AUC: ", round(auc_train, 4), "\n")
+roc_test = roc(response = scaled_test$churn, predictor = test_pred_probs)
+auc_test = auc(roc_test)
+cat("test AUC:  ", round(auc_test, 4), "\n")
+# plot
+plot.roc(roc_train, 
+         main = "预测结果的 ROC 曲线",
+         xlim = c(1, 0),
+         ylim = c(0, 1),
+         asp = 1,
+         print.auc = TRUE,
+         print.auc.y = 0.5,
+         col = "blue")
+plot.roc(roc_test, 
+         add = TRUE, 
+         print.auc = TRUE,
+         print.auc.y = 0.4,
+         col = "red")
+legend("bottomright", 
+       legend = c("train", "test"), 
+       col = c("blue", "red"), 
+       lwd = 2)
+```
+
+* 训练集的 AUC=0.773 和测试集的 AUC=0.782 相差很小，且明显大于随机猜测的AUC=0.5，说明模型没有过拟合，并且在样本不平衡的情况下具备一定的分类能力（相比于模型预测所有客户不流失来说），举一个直观例子，模型大约可以用误报50%实际不会流失的客户为代价，检测出80%实际会流失的客户
+
+<br>

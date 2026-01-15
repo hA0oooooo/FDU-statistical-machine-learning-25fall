@@ -1,0 +1,40 @@
+---
+title: "HOMEWORK 2"
+subtitle: 23307130004 陈皓阳
+output:
+  html_document:
+    df_print: paged
+---
+
+<br>
+
+##### (1) Prove the Gauss-Markov Theorem.
+
+![](1.jpg)
+
+<br>
+
+##### (2)
+##### (A1) The relationship between response ($\boldsymbol{y}$) and covariates ($\boldsymbol{X}$) is linear;  
+##### (A2) $\boldsymbol{X}$ is a non-stochastic matrix and rank($\boldsymbol{X}$) = $p$;  
+##### (A3) E($\boldsymbol{\epsilon}$) = $\boldsymbol{0}$. This implies E($\boldsymbol{y}$) = $\boldsymbol{X\beta}$;  
+##### (A4) cov($\boldsymbol{\epsilon}$) = E($\boldsymbol{\epsilon{\epsilon}^{T}}$) = ${\sigma}^{2}\boldsymbol{I}_N$; (Homoscedasticity)  
+##### (A5) $\boldsymbol{\epsilon}$ follows multivariate normal distribution $N(\boldsymbol{0}, {\sigma}^{2}\boldsymbol{I}_N)$ (Normality)  
+##### Prove the following results:  
+
+
+##### (2.1)
+
+![](2-1.jpg)
+
+<br>
+
+##### (2.2)
+
+![](2-2.jpg)
+
+<br>
+
+##### (2.3)
+
+![](2-3.jpg)

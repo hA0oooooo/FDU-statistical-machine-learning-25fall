@@ -1,0 +1,254 @@
+---
+title: "HOMEWORK 5"
+author: "陈皓阳 23307130004@m.fudan.edu.cn"
+output:
+  html_document: default
+  pdf_document: default
+---
+
+<br>
+
+#### 1.  用极大似然估计法推出朴素贝叶斯法中的先验概率 $P(Y=c_k)$ 的极大似然估计和条件概率 $P(X^{(j)} = x^{(j)} | Y = c_k)$ 的极大似然估计，即证明：
+
+先验概率 $P(Y=c_k)$ 的极大似然估计是
+$$
+P(Y=c_k) = \frac{\sum_{i=1}^N I(y_i = c_k)}{N}, \quad k=1, 2, \dots, K.
+$$
+设第 $j$ 个特征 $x^{(j)}$ 可能取值的集合为 $\{a_{j1}, a_{j2}, \dots, a_{j S_j}\}$，则条件概率 $P(X^{(j)} = a_{jl} | Y = c_k)$ 的极大似然估计是
+$$
+P(X^{(j)} = a_{jl} | Y = c_k) = \frac{\sum_{i=1}^N I(x_i^{(j)} = a_{jl}, y_i = c_k)}{\sum_{i=1}^N I(y_i = c_k)}
+$$
+$$
+j=1, 2, \dots, n, \quad l=1, 2, \dots, S_j, \quad k=1, 2, \dots, K.
+$$
+式中，$x_i^{(j)}$ 是第 $i$ 个样本的第 $j$ 个特征；$a_{jl}$ 是第 $j$ 个特征可能取的第 $l$ 个值；$I$ 为指示函数。
+
+![](1-1.jpg)
+
+![](1-2.jpg)
+
+<br>
+
+#### 2.  使用训练数据学习贝叶斯分类器，分别采用极大似然估计和贝叶斯估计 ($\lambda=1$)，请写出给定输入 $x = (2, M)^T$ 时的类标记。注意写出推导过程。
+
+| | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| $X^{(1)}$ | 1 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 3 | 3 | 3 |
+| $X^{(2)}$ | S | M | L | S | M | M | L | S | L | L | S | M | M | M | L |
+| $Y$ | 1 | 1 | -1 | 1 | -1 | -1 | -1 | 1 | 1 | 1 | -1 | 1 | 1 | 1 | 1 |
+
+![](2.jpg)
+
+<br>
+
+#### 3. 数据分析及算法实现。
+数据说明：市长电话数据集是某北方城市政府部门冬季收到的“12345”服务热线的来电信息记录。数据集中的变量包括: (1) 单位名称：即每一条来电信息记录最终受理的政府部门；(2)词汇出现的频数：已有词汇表中各个词汇在投诉建议的文本内容中出现的频数。数据总共有2000行，每一行代表一条投诉建议中各个词汇的出现频数，第2-6236 列的列名为某个词汇。
+
+##### (3.1) 读入市长电话训练集trainset.csv和测试集testset.csv，统计训练集中各个政府单位接到的市民投诉量，并绘制柱状图（按照投诉量降序），简单陈述你观察到的现象；
+
+```{R}
+train = read.csv("train_set.csv")
+test = read.csv("test_set.csv")
+print(dim(train))
+print(dim(test))
+
+# train plot
+train_complaint_counts <- table(train$单位名称)
+train_sorted_counts <- sort(train_complaint_counts, decreasing = TRUE)
+print(length(train_sorted_counts))
+
+barplot(
+  train_sorted_counts, 
+  main = "训练集各政府单位接受市民投诉量",
+  xlab = "政府单位",
+  ylab = "投诉条数")
+print(names(train_sorted_counts))
+
+# test plot
+test_complaint_counts <- table(test$单位名称)
+test_sorted_counts <- sort(test_complaint_counts, decreasing = TRUE)
+
+barplot(
+  test_sorted_counts, 
+  main = "测试集各政府单位接受市民投诉量",
+  xlab = "政府单位",
+  ylab = "投诉条数")
+print(names(test_sorted_counts))
+
+```
+
+* 训练集和测试集上，市水务集团收到投诉数量都显著偏多，市供热公司、市运输管理局、市燃气集团、市公交集团收到的投诉数量相近，次于市水务集团，市房地集团和市供电公司收到投诉最少
+
+<br>
+
+##### (3.2) 统计每条投诉用词数并绘制分布直方图，简要分析你观察到的结果；
+
+```{R}
+# train plot
+train_total_word_count = rowSums(train[, 2: ncol(train)], na.rm = TRUE)
+hist(
+  train_total_word_count,
+  main = "训练集投诉用词数分布直方图",
+  xlab = "每条投诉总词数",
+  ylab = "投诉条数",
+  breaks = 80)
+
+# test plot
+test_total_word_count = rowSums(test[, 2: ncol(train)], na.rm = TRUE)
+hist(
+  test_total_word_count,
+  main = "测试集投诉用词数分布直方图",
+  xlab = "每条投诉总词数",
+  xlim = c(0, 120),
+  ylab = "投诉条数",
+  breaks = 40)
+```
+
+* 每条投诉出现在词汇表中的总词数集中在 10 词至 30 词之间，整体呈现右偏
+
+<br>
+
+##### (3.3) 将各单位收集到投诉信息分词后总词数的差异用箱线图表示出来，尝试解读这个箱线图呈现的现象；
+
+```{R}
+# train plot
+boxplot_train_frame <- data.frame(
+  unit = train$单位名称,
+  count = train_total_word_count
+)
+boxplot(
+  count ~ unit,
+  data = boxplot_train_frame,
+  main = "训练集各单位每条投诉总词数箱线图",
+  xlab = "政府单位",
+  ylab = "每条投诉总词数"
+)
+
+train_group_count <- table(boxplot_train_frame$unit)
+train_labels <- paste(table(boxplot_train_frame$unit), "条")
+mtext(
+  text = train_labels,    
+  side = 1,         
+  line = 2,
+  at = 1:length(train_group_count), 
+)
+print(names(train_complaint_counts))
+
+# test plot
+boxplot_test_frame <- data.frame(
+  unit = test$单位名称,
+  count = test_total_word_count
+)
+boxplot(
+  count ~ unit,
+  data = boxplot_test_frame,
+  main = "测试集各单位每条投诉总词数箱线图",
+  xlab = "政府单位",
+  ylab = "每条投诉总词数"
+)
+
+test_group_count <- table(boxplot_test_frame$unit)
+test_labels <- paste(test_group_count, "条")
+mtext(
+  text = test_labels,    
+  side = 1,         
+  line = 2,
+  at = 1:length(test_group_count), 
+)
+print(names(test_complaint_counts))
+```
+
+* 训练集上，七个部门的中位数相近；Q1 和 Q3 之内的分布，供热公司分布最紧凑，房地集团和运输管理局比较分散，供热公司、水务公司和市运输管理局 Q3 之上的离散值较多；燃气集团可能是右偏的
+
+* 测试集上，供热公司在 Q1 在 Q3 之间的分布最紧凑，但 Q3 之上的离散值较多，供电公司、燃气集团和水务集团的分布比其他部分明显分散；供电公司的均值明显高于其他部门；燃气集团和水务集团可能是右偏的，供电公司可能是左偏的
+
+<br>
+
+##### (3.4) 以训练集中的政府单位为因变量类别，电话文本为自变量，尝试用朴素贝叶斯方法对市政电话文本进行分类，并使用该模型对测试集电话文本进行预测，计算混淆矩阵并可视化，计算AUC 值，并绘制ROC 曲线，简要分析模型的效果。(提示:由于投诉建议文本整体长度较短，可以将每个词汇的被使用频数用是(1) 否(0) 替代，更为简便; 可以利用“e1071”包提供的naiveBayes() 函数进行朴素贝叶斯分类模型的建模; 可以使用ROCR 包进行ROC 曲线的绘制; 可以用函数plot matrix() 对混淆矩阵进行可视化)
+
+```{R}
+library(e1071)  
+library(pROC)  
+library(ggplot2)
+
+# preprocess the train matrix
+train_labels = as.factor(train$单位名称) 
+train_x <- train[2: ncol(train)]
+train_x[train_x > 0] <- 1
+for(i in 1: ncol(train_x)){
+  train_x[, i] <- factor(train_x[, i], levels = c(0, 1))
+}
+train_y_x <- cbind(单位名称 = train_labels, train_x)
+
+# train
+model_nb <- naiveBayes(单位名称 ~ ., data = train_y_x, laplace = 0)
+
+# test
+test_labels = as.factor(test$单位名称)
+test_x <- test[2: ncol(test)]
+test_x[test_x > 0] <- 1
+for(i in 1: ncol(train_x)){
+  test_x[, i] <- factor(test_x[, i], levels = c(0, 1))
+}
+predictions <- predict(model_nb, newdata = test_x, type = "class")
+```
+
+* 以上朴素贝叶斯分类使用极大似然估计，没有进行拉普拉斯平滑 
+
+```{R}
+# results
+# confusion matrix
+confusion_matrix <- table(Predicted = predictions, Actual = test_labels)
+print(confusion_matrix)
+
+# accuracy
+accuracy <- sum(diag(confusion_matrix)) / sum(confusion_matrix)
+print(paste("Accuracy: ", round(accuracy, 2)))
+
+# heatmap of confusion matrix
+confusion_df <- as.data.frame(confusion_matrix)
+ggplot(data = confusion_df, aes(x = Actual, y = Predicted, fill = Freq)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = Freq)) +
+  scale_fill_gradient(low = "white", high = "steelblue") +
+  labs(
+    x = "Actual",
+    y = "Predicted") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1))
+
+# (Micro-Average)ROC and AUC
+predictions_prob <- predict(model_nb, newdata = test_x, type = "raw")
+all_probs_vector <- as.vector(predictions_prob)
+all_labels_matrix <- model.matrix(~ test_labels - 1)
+all_labels_vector <- as.vector(all_labels_matrix)
+
+micro_roc <- roc(all_labels_vector, all_probs_vector)
+micro_auc <- auc(micro_roc)
+print(paste("AUC (micro-average): ", round(micro_auc, 4)))
+
+roc_data_micro <- data.frame(
+  TPR = micro_roc$sensitivities,
+  FPR = 1 - micro_roc$specificities 
+)
+
+ggplot(data = roc_data_micro, aes(x = FPR, y = TPR)) +
+  geom_line(color = "blue") + 
+  geom_abline(linetype = "dashed", color = "gray") +
+  labs(
+    title = "micro-average roc",
+    subtitle = paste("AUC = ", round(micro_auc, 4)),
+    x = "1 - specificity",
+    y = "sensitivity"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    plot.subtitle = element_text(hjust = 0.5)
+   ) +
+  coord_cartesian(xlim = c(0, 1), ylim = c(0, 1))
+```
+
+* 由于这是一个多分类问题，我们将多分类问题视作二分类，绘制的是测试集上的 `micro-average ROC`；对于测试集的 100 个样本，朴素贝叶斯方法成功分类了 97 个，分类错误样本的标签是房地集团和水务集团，`micro-average ROC` 达到了 0.9987，真阳性率高的同时真阴性率高，说明模型分类能力良好
+
+<br>

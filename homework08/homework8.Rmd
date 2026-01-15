@@ -1,0 +1,266 @@
+---
+title: "homework8"
+author: "陈皓阳 23307130004@m.fudan.edu.cn"
+output: html_document
+---
+
+<br>
+
+**1. 设 $X = (X_1, \cdots, X_m)^T$ 是 $m$ 维随机变量，均值为 $E(X) \stackrel{\text{der}}{=} \mu$，协方差矩阵为 $\text{cov}(X) \stackrel{\text{der}}{=} \Sigma$。设 $\Sigma$ 的特征值为 $\lambda_1 \ge \lambda_2 \ge \cdots \ge \lambda_m$，特征值对应的单位特征向量为 $\alpha_1, \cdots, \alpha_m$ 则 $X$ 的第 $k$ 个主成分是 $Y_k = \alpha_k^T X$，方差为 $\text{var}(Y_k) = \alpha_k^T \Sigma \alpha_k$。证明以下性质：**
+
+$$
+\sum_k \rho^2(Y_k, X_i) = 1
+$$
+
+**其中，$\rho(Y_k, X_i) = \frac{\sqrt{\lambda_k}\alpha_{ik}}{\sqrt{\sigma_{ii}}}$，$\sigma_{ii} = \text{var}(X_i)$，$\alpha_{ik} = e_i^T \alpha_k$，$\alpha_k$ 为第 $k$ 个特征向量，$e_i$ 为基本并位向量，其第 $i$ 个变量为 1，其余为 0。**
+
+$$
+\sum_{k=1}^m \rho^2(Y_k, X_i) = \sum_{k=1}^m (\frac{\sqrt{\lambda_k}\alpha_{ik}}{\sqrt{\sigma_{ii}}})^2 = \frac{1}{\sigma_{ii}} \sum_{k=1}^m \lambda_k \alpha_{ik}^2
+$$
+
+根据谱分解定理，协方差矩阵 $\Sigma = A \Lambda A^T = (\alpha_1, \alpha_2, \cdots, \alpha_m) \  \text{diag}(\lambda_1, \cdots, \lambda_m) \ (\alpha_1, \alpha_2, \cdots, \alpha_m)^T$
+
+协方差矩阵 $\Sigma$ 对角线上的元素 $\sigma_{ii}$，即 $Var(X_i)$。根据矩阵乘法的定义，$\sigma_{ii}$ 可以表示为
+
+$$
+\sigma_{ii} = \sum_{k=1}^m \lambda_k \alpha_{ik}^2 = \sum_{k=1}^m \lambda_k (e_i^T \alpha_k)^2
+$$
+
+$$
+\sum_{k=1}^m \rho^2(Y_k, X_i) = \frac{1}{\sigma_{ii}} \sum_{k=1}^m \lambda_k \alpha_{ik}^2 = 1
+$$
+
+<br>
+
+
+**2. 给定 5 个样本的集合，样本之间的欧式距离由如下矩阵 $D$ 表示：**
+
+$$
+D = [d_{ij}]_{5 \times 5} = 
+\begin{bmatrix}
+0 & 6 & 1 & 10 & 3 \\
+6 & 0 & 5 & 4 & 6 \\
+1 & 5 & 0 & 8 & 2 \\
+10 & 4 & 8 & 0 & 5 \\
+3 & 6 & 2 & 5 & 0
+\end{bmatrix}
+$$
+
+**其中 $d_{ij}$ 表示第 $i$ 个样本与第 $j$ 个样本之间的欧式距离。应用聚合层次聚类法对这 5 个样本进行聚类。请采用最小距离准则的聚合层次聚类法对这 5 个样本进行聚类（注意：需给出每一步的聚类结果）**
+
+
+① 在 $D^{(0)}$ 中寻找非对角线最小元素，为$d^{(0)}_{13} = d^{(0)}_{31} = 1$，于是将样本 1 和样本 3 归为一类，并计算新类与其余样本的距离，行列索引为 $\{\{1,3\}, 2, 4, 5\}$
+
+
+$$
+D^{(1)} = 
+\begin{bmatrix}
+0 & 5 & 8 & 2 \\
+5 & 0 & 4 & 6 \\
+8 & 4 & 0 & 5 \\
+2 & 6 & 5 & 0
+\end{bmatrix}
+$$
+
+② 在 $D^{(1)}$ 中寻找非对角线最小元素，为 $d^{(1)}_{14} = d^{(1)}_{41} = 2$,于是将样本 $\{1, 3\}$ 与样本 5 合并为 $\{\{1, 3\}, 5\}$，并计算新类与其余样本的距离，行列索引为 $\{\{\{1, 3\}, 5\}, 2, 4\}$
+
+
+$$
+D^{(2)} = 
+\begin{bmatrix}
+0 & 5 & 5 \\
+5 & 0 & 4 \\
+5 & 4 & 0
+\end{bmatrix}
+$$
+
+③ 在 $D^{(2)}$ 中寻找最小元素，为 $d^{(2)}_{23} = d^{(2)}_{32} = 4$，于是将样本 2 和样本 4 合并，并计算新类与其余样本的距离，行列索引为 $\{\{\{1, 3\}, 5\}, \{2, 4\}\}$
+
+$$
+D^{(3)} = 
+\begin{bmatrix}
+0 & 5 \\
+5 & 0
+\end{bmatrix}
+$$
+
+④ 将 $\{\{\{1, 3\}, 5\}, \{2, 4\}\}$ 聚为一类
+
+
+<br>
+
+
+**3. 证明：设 $X$ 为数据规范化样本矩阵，则主成分等价于求解以下最优化问题：**
+
+$$
+\begin{aligned}
+\min_{L} \quad & \|X - L\|_F \\
+\text{s.t.} \quad & \text{rank}(L) \le k
+\end{aligned}
+$$
+
+**其中，$F$ 是 Frobenius 范数，$k$ 是主成分个数。**
+
+**提示：对于任意矩阵 $\mathbf{A}, \mathbf{B} \in \mathbb{R}^{m \times n} (n \le m)$，成立**
+
+$$
+\sigma_{i+j-1}(\mathbf{A} + \mathbf{B}) \le \sigma_i(\mathbf{A}) + \sigma_j(\mathbf{B})
+$$
+
+**其中，$1 \le i, j \le n, \quad i+j-1 \le n$。**
+
+设数据矩阵 $X$ 有 $n$ 个样本，每个样本 $m$ 个特征，样本已经规范化，故 $\bar{x} = 0$
+$$
+X = \begin{bmatrix} x_{11} & \cdots & x_{1m} \\ \vdots & \ddots & \vdots \\ x_{n1} & \cdots & x_{nm} \end{bmatrix} \in \mathbb{R}^{n \times m} \triangleq \begin{bmatrix} x_1^T \\ \vdots \\ x_n^T \end{bmatrix}
+$$
+
+样本相关系数（也就是样本协方差矩阵）矩阵 $R$（或记为 $S$）定义为
+$$
+R = S = \frac{1}{n-1} \sum_{k=1}^{n} (x_k - \bar{x})(x_k - \bar{x})^T = \frac{1}{n-1} \sum_{k=1}^{n} x_k x_k^T = \frac{1}{n-1} X^T X
+$$
+定义 $\alpha_1, \dots, \alpha_k$ 为协方差矩阵 $R$ 前 $k$ 个最大特征值对应的特征向量
+若有重根，取其所在子空间中构成任一正交系的坐标轴的单位向量
+
+
+下面计算降维后数据在原坐标系下的表示，定义变换矩阵 $A_k = [\alpha_1, \dots, \alpha_k] \in \mathbb{R}^{m \times k}$
+
+降维后的数据（特侦向量作为新坐标系下的坐标） $Y$ 为
+$$
+Y = X A_k \in \mathbb{R}^{n \times k}
+$$
+
+旧坐标系下的近似数据 $X'$ 为
+$$
+X' = (X A_k) A_k^T \in \mathbb{R}^{n \times m}
+$$
+对 $X$ 进行奇异值分解 $X = U \Sigma V^T$，代入计算，其中 $\Sigma_k$ 只保留前 $k$ 个最大的奇异值
+$$
+X' = (U \Sigma V^T V \begin{bmatrix} I_k & 0 \\ 0 & 0 \end{bmatrix}) A_k^T = U \Sigma_k A_k^T
+$$
+
+现在考虑优化问题
+$$
+\min \| X - L \|_F \quad \text{s.t. } \text{rank}(L) \le k
+$$
+
+对 $X$ 进行同样的奇异值分解 $X = U \Sigma V^T$，则$\frac{1}{n-1} X^TX = \frac{1}{n-1} V\Sigma^T\Sigma V^T$，这样对应了 $\sigma_i = \sqrt{\lambda_i}$，且 $A_k = [\alpha_1, \dots, \alpha_k] \in \mathbb{R}^{m \times k}$ 是 $V$ 的前 $k$列
+
+利用 Frobenius 范数的酉不变性
+$$
+\| X - L \|_F = \| U \Sigma V^T - L \|_F = \| U (\Sigma - U^T L V) V^T \|_F = \| \Sigma - U^T L V \|_F
+$$
+令 $P = U^T L V$，则 $\text{rank}(P) = \text{rank}(L) \le k$
+
+由于 $\Sigma$ 是对角矩阵，最优的 $P$ 应保留 $\Sigma$ 对角线上最大的 $k$ 个元素，其余置零
+$$
+P = \text{diag}(\sigma_1, \dots, \sigma_k, 0, \dots, 0)
+$$
+故最优的低秩近似矩阵 $L$ 为
+$$
+L = U P V^T = U \cdot \text{diag}(\sigma_1, \dots, \sigma_k, 0, \dots, 0) \cdot V^T = U \Sigma_k A_k^T
+$$
+记得我们按最大可分性计算出的旧坐标系下的近似数据 $X'$ 为
+$$
+X' = U \Sigma_k A_k^T
+$$
+所以主成分等价于求解这个最优化问题，求解的结果是旧坐标系下降维后的数据 $X'$
+
+
+<br>
+
+
+**4. 针对附录中描述的 NBA 数据集，完成以下分析任务**
+
+**(1) 读入 NBA 数据集**
+
+```{R}
+library(readxl)
+nba <- read_excel("NBA.xlsx")
+summary(nba)
+```
+
+<br>
+
+**(2) 对所有的自变量进行主成分分析，选择主成分个数时使用碎石图的方法，并对结果进行解读（提示：可以使用 `princomp()` 函数或 `psych` 包的 `principal()` 函数）**
+
+```{R}
+nbaNoName <- nba[, -1]
+pca_result <- princomp(nbaNoName, cor = TRUE, score = TRUE)
+eigenvalues <- (pca_result$sdev)^2
+# scree plot
+plot(eigenvalues, type = "b", lwd = 1.5,
+     main = "scree plot",
+     xlab = "principle component",
+     ylab = "the variance of principle component"
+)
+abline(h = 1, col = 'black', lty = 2, lwd = 1.5)
+print(round(eigenvalues, 4))
+k <- sum(eigenvalues > 1)
+print(sprintf("by Kaiser criterion, choose k = %d", k))
+```
+
+* 虽然第一段斜率很大，下降剧烈，但只有一个主成分并不能很好地解释数据；按照 Kaiser 标准，可以选择特征值大于 1 对应的三个主成分
+
+
+<br>
+
+**(3) 根据 (2) 的结果，计算每一位球员的主成分得分，并挑选几位球员进行解读**
+
+```{R}
+pca_scores <- pca_result$scores
+pca3_scores <- pca_scores[, 1:3]
+
+pca_loadings <- pca_result$loadings
+pca3_loading <- pca_loadings[, 1:3]
+
+print(pca3_loading)
+summary(pca3_scores)
+head(pca3_scores)
+```
+
+* 通过因子载荷量，我们可以猜想因子代表的含义：Comp.1 代表综合实力，该因子在出场强度，投篮强度，得分效率，场内表现等多个变量上有高且均匀的载荷，对应特征值远超剩下两个，解释力最强；Comp.2 代表内外线风格，该因子和三分球相关变量呈较强负相关，和篮板、盖帽变量呈正相关，说明在该因子上得分高（正数）的球员专注内线，擅长对抗和抢篮板，得分低（负数）的球员依赖三分球得分；Comp.3 与投篮率、罚球率呈现较强正相关
+
+* 从前六个球员来看，他们都是综合实力极强的球员，第三位卡里姆-贾巴尔、第五位沙奎尔-奥尼尔和第六位蒂姆-邓肯 Comp.2 较大，印证了他们是前锋或者中锋；第一位詹姆斯 Comp.3 较小，说明他有较低的投篮率和罚球率
+
+<br>
+
+**(4) 对 NBA 球员进行 K-means 聚类，并对结果进行解读**
+
+```{R}
+ks <- c(2: 10)
+nba_kmeans_list <- lapply(ks, function(k){kmeans(pca3_scores, centers = k, iter.max = 100, nstart = 25)})
+
+n <- nrow(pca3_scores)
+kmeans_results <- data.frame(
+  k = ks,
+  tot.withinss = sapply(nba_kmeans_list, function(x){x$tot.withinss}),
+  betweenss = sapply(nba_kmeans_list, function(x){x$betweenss}),
+  # Calinski-Harabasz Index
+  chIndex = sapply(nba_kmeans_list, function(x){
+    tot.withinss <- x$tot.withinss
+    betweenss <- x$betweenss
+    k <- length(x$size)
+    return((betweenss / (k - 1)) / (tot.withinss / (n - k)))
+  })
+)
+kMSE <- as.matrix(kmeans_results["tot.withinss"] / n)
+plot(ks, kMSE, type = "b", lwd = 1.5,
+     main = "k-MSE plot",
+     xlab = "k",
+     ylab = "value")
+print(kmeans_results)
+
+# we choose k = 3
+final_k <- 3
+final_kmeans <- kmeans(pca3_scores, centers = final_k, iter.max = 100, nstart = 25)
+final_kmeans[["size"]]
+final_kmeans[["centers"]]
+final_kmeans[["cluster"]][1: 800]
+```
+
+* 第三类 Comp.1 最大，Comp.2 为负，代表的是综合能力最强的球员，并且他们多为三分球射手，但 Comp.3 为负数代表了较低的投篮率和罚球率；第二类 Comp.1 次之，代表的是综合能力较好的球员；第一类代表的是能力一般的球员
+
+* 三个梯度的球员数量从 1970 减少到 412 再减少到 66，说明球员按综合能力呈现金字塔状分布
+
+
+<br>

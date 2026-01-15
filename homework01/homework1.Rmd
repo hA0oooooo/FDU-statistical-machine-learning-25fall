@@ -1,0 +1,51 @@
+---
+title: "HOMEWORK 1"
+subtitle: 23307130004 陈皓阳
+output:
+  html_document:
+    df_print: paged
+---
+
+<br>
+
+##### 1 
+
+![](1.jpg)
+
+<br>
+
+##### 2 
+
+![](2abc.jpg)
+![](2de.jpg)
+
+<br>
+
+##### 3
+
+##### (a)
+
+![](example.jpeg)
+
+<br>
+
+##### (b)
+
+```{R comment=NA}
+cat("hello world!")
+```
+<br>
+
+##### (c)
+
+```{R}
+random_data <- rnorm(n=100, mean=0, sd=1)
+hist(random_data,
+     main = 'histogram of 100 i.i.d. Normal(0,1) data',
+     xlab = 'value',
+     ylab = 'frequency',
+     breaks = 20,
+     xlim = c(-3, 3),
+     )
+```
+
